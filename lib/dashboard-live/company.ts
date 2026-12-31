@@ -3,7 +3,7 @@
  * Provides live views for company accounts to manage listings, review applicants, and browse talent.
  */
 
-import type { ApplicationView, ListingBodyDto, ListingView, OrgView, Paged } from "@linkcraft/contracts"
+import type { ApplicationView, ListingBodyDto, ListingView, OrgView } from "@linkcraft/contracts"
 
 import type { Block, FieldDef } from "@/types/dashboard"
 import { CATEGORIES } from "@/config/taxonomy"
@@ -11,14 +11,20 @@ import { api } from "@/lib/api/domain"
 import { firstName, fullPlace } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, kanban, live, locationField, locationValues, toDateTimeLocal, type LiveView } from "./common"
+import { act, cappedNote, cell, comingSoon, fmtDate, kanban, live, loadAll, locationField, locationValues, statusLabel, toDateTimeLocal, type LiveView } from "./common"
 import { messagesView, settingsView } from "./member"
 import { needsOrg, orgView } from "./org"
 
 interface CompanyData {
   org: OrgView | null
   listings: ListingView[]
-  received: Paged<ApplicationView>
+  /** Applications to the company's listings; event staff applications belong to the organizer workspace. */
+  received: ApplicationView[]
+}
+
+const loadReceived = async (): Promise<ApplicationView[]> => {
+  const page = await loadAll((n) => api.applications.received({ page: n }), 10)
+  return page.items.filter((a) => a.kind !== "staff")
 }
 
 // Fetches the company's org profile, posted listings, and received applications in parallel for the overview.
@@ -26,9 +32,9 @@ const load = async (): Promise<CompanyData> => {
   const [org, listings, received] = await Promise.all([
     api.orgs.mine("company"),
     api.listings.mine(),
-    api.applications.received(),
+    loadReceived(),
   ])
-  // console.debug("[company-dashboard] loaded overview data", { hasOrg: !!org, listings: listings.length, received: received.total })
+  // console.debug("[company-dashboard] loaded overview data", { hasOrg: !!org, listings: listings.length, received: received.length })
   return { org, listings, received }
 }
 
@@ -44,9 +50,9 @@ const dashboard = live<CompanyData>({
         type: "stats",
         items: [
           ["Open listings", String(open.length)],
-          ["Applicants", String(received.total)],
-          ["Shortlisted", String(received.items.filter((a) => a.status === "shortlisted").length)],
-          ["Hired", String(received.items.filter((a) => a.status === "hired").length)],
+          ["Applicants", String(received.length)],
+          ["Shortlisted", String(received.filter((a) => a.status === "shortlisted").length)],
+          ["Hired", String(received.filter((a) => a.status === "hired").length)],
         ],
       },
       {
@@ -54,10 +60,15 @@ const dashboard = live<CompanyData>({
         title: "Latest applicants",
         link: { label: "View all", view: "applications" },
         children: [
-          received.items.length
+          received.length
             ? {
                 type: "rows",
-                items: received.items.slice(0, 5).map((a) => [a.applicant.name, a.target.title, a.status, fmtDate(a.createdAt)]),
+                items: received.slice(0, 5).map((a) => [
+                  a.applicant.name,
+                  a.target.title,
+                  statusLabel(a.status, a.kind),
+                  fmtDate(a.createdAt),
+                ]),
               }
             : { type: "text", text: "No applicants yet. Post an opportunity to start receiving them." },
         ],
@@ -187,11 +198,9 @@ const post = live<{ org: OrgView | null; listings: ListingView[] }>({
 })
 
 // Kanban board of incoming job/project applicants, excluding event staff applications.
-const applications = live<Paged<ApplicationView>>({
-  load: () => api.applications.received({ kind: undefined }),
-  build: (page, ctx) => {
-    const apps = page.items.filter((a) => a.kind !== "staff")
-    // console.debug("[company-applications] filtered non-staff applications", { total: page.items.length, shown: apps.length })
+const applications = live<ApplicationView[]>({
+  load: loadReceived,
+  build: (apps, ctx) => {
     return [
       header("Applications", "Move applicants forward. They get an alert and an email on every change."),
       {
@@ -205,7 +214,7 @@ const applications = live<Paged<ApplicationView>>({
 
 // Searchable table of freelancers who have made their profiles public.
 const talent = live({
-  load: () => api.profiles.freelancers({}),
+  load: () => loadAll((page) => api.profiles.freelancers({ page })),
   build: (page: Awaited<ReturnType<typeof api.profiles.freelancers>>) => [
     header("Find talent", "Freelancers who published a profile."),
     {
@@ -214,6 +223,7 @@ const talent = live({
       columns: ["Name", "Headline", "Location", "Availability"],
       rows: page.items.map((p) => [cell(p.name, undefined, `/freelancers/${p.slug}`), p.headline, fullPlace(p), p.availability]),
     },
+    ...cappedNote(page),
   ],
 })
 

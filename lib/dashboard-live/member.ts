@@ -26,6 +26,7 @@ import {
   comingSoon,
   fmtDate,
   live,
+  loadAll,
   messageAction,
   registrationStatusLabel,
   statusLabel,
@@ -161,7 +162,7 @@ const dashboard = live<MemberDashboardData>({
 
 // Full applications list with search and withdraw actions.
 const applications = live<Paged<ApplicationView>>({
-  load: () => api.applications.mine(),
+  load: () => loadAll((page) => api.applications.mine({ page })),
   build: (page, ctx) => [
     header("Applications", "Everything you applied to. Status changes also arrive as alerts and emails."),
     applicationsTable("Your applications", page.items, ctx),

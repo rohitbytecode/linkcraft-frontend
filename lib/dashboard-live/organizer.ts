@@ -13,7 +13,7 @@ import { api } from "@/lib/api/domain"
 import { firstName } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, fmtDateTime, kanban, lines, live, locationField, locationValues, pipes, registrationStatusLabel, toDateTimeLocal, type LiveView } from "./common"
+import { act, cell, comingSoon, fmtDate, fmtDateTime, kanban, lines, live, loadAll, locationField, locationValues, pipes, registrationStatusLabel, toDateTimeLocal, type LiveView } from "./common"
 import { messagesView, settingsView } from "./member"
 import { needsOrg, orgView } from "./org"
 
@@ -250,7 +250,7 @@ const staff = live<EventView[]>({
 
 // Kanban board of staff applicants; moving a card calls api.applications.setStatus.
 const applications = live<Paged<ApplicationView>>({
-  load: () => api.applications.received({ kind: "staff" }),
+  load: () => loadAll((page) => api.applications.received({ kind: "staff", page }), 10),
   build: (page, ctx) => [
     header("Applications", "Staff applicants. Confirming a role uses one of its slots."),
     kanban(page.items, ctx, api.applications.setStatus, "organizer"),

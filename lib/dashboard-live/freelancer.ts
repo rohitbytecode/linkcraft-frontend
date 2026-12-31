@@ -10,7 +10,7 @@ import { api } from "@/lib/api/domain"
 import { firstName } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, lines, live, pipes, statusLabel, type LiveView, type ViewCtx } from "./common"
+import { act, cappedNote, cell, comingSoon, fmtDate, lines, live, loadAll, pipes, statusLabel, type LiveView, type ViewCtx } from "./common"
 import { applicationsTable, messagesView, settingsView } from "./member"
 import { profileView } from "./profile"
 
@@ -70,7 +70,7 @@ const dashboard = live<Data>({
     const [overview, profile, proposals] = await Promise.all([
       api.engagement.overview(),
       api.profiles.mine(),
-      api.applications.mine({ kind: "proposal" }),
+      loadAll((page) => api.applications.mine({ kind: "proposal", page })),
     ])
     // console.debug("[freelancer-dashboard] loaded", { completeness: profile.completeness, proposals: proposals.total })
     return { overview, profile, proposals }
@@ -144,7 +144,7 @@ const services = live<MyProfileView>({
 
 // Lists open freelance project listings so freelancers can jump straight to a proposal.
 const projects = live<Paged<ListingView>>({
-  load: () => api.listings.list({ type: "project" }),
+  load: () => loadAll((page) => api.listings.list({ type: "project", page })),
   build: (page) => [
     header("Find projects", "Open freelance projects. Open one to send a proposal."),
     {
@@ -159,12 +159,13 @@ const projects = live<Paged<ListingView>>({
         l.mode,
       ]),
     },
+    ...cappedNote(page),
   ],
 })
 
 // Table of all proposals submitted by the freelancer and their current review status.
 const proposals = live<Paged<ApplicationView>>({
-  load: () => api.applications.mine({ kind: "proposal" }),
+  load: () => loadAll((page) => api.applications.mine({ kind: "proposal", page })),
   build: (page, ctx) => [
     header("Proposals", "Proposals move Sent, Shortlisted, then Accepted."),
     applicationsTable("Your proposals", page.items, ctx, true, "freelancer"),
