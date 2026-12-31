@@ -11,7 +11,7 @@ import { firstName } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
 import { act, cappedNote, cell, comingSoon, fmtDate, lines, live, loadAll, pipes, statusLabel, type LiveView, type ViewCtx } from "./common"
-import { applicationsTable, messagesView, settingsView } from "./member"
+import { applicationsTable, messagesView, savedView, settingsView } from "./member"
 import { profileView } from "./profile"
 
 interface Data {
@@ -172,6 +172,21 @@ const proposals = live<Paged<ApplicationView>>({
   ],
 })
 
+// Jobs, collaborations and event staff roles; projects are under Proposals. Alerts about these link here.
+const applications = live<Paged<ApplicationView>>({
+  load: () => loadAll((page) => api.applications.mine({ page })),
+  build: (page, ctx) => [
+    header("Applications", "Jobs, collaborations and event roles you applied to."),
+    applicationsTable(
+      "Your applications",
+      page.items.filter((a) => a.kind !== "proposal"),
+      ctx,
+      true,
+      "freelancer"
+    ),
+  ],
+})
+
 // Registry mapping freelancer sidebar keys to their live dashboard views.
 export const freelancerViews: Record<string, LiveView> = {
   dashboard,
@@ -179,6 +194,8 @@ export const freelancerViews: Record<string, LiveView> = {
   services,
   projects,
   proposals,
+  applications,
+  saved: savedView,
   active: comingSoon("Active projects"),
   clients: comingSoon("Inquiries and clients"),
   reviews: comingSoon("Reviews", "Reviews appear after a project is completed on LinkCraft."),

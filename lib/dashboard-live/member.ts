@@ -300,4 +300,4 @@ export const memberViews: Record<string, LiveView> = {
   settings,
 }
 
-export { messages as messagesView, settings as settingsView }
+export { messages as messagesView, saved as savedView, settings as settingsView }
