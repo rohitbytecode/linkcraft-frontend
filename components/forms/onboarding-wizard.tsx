@@ -19,6 +19,7 @@ import type { LocationView, SignupRole, UpdateProfileDto } from "@linkcraft/cont
 import { AVAILABILITY } from "@/config/taxonomy"
 import { api } from "@/lib/api/domain"
 import { errorMessage, isReportedGlobally } from "@/lib/api/client"
+import { fullPlace } from "@/lib/utils"
 import { toast } from "@/hooks/use-toast"
 import { useAuth } from "@/components/auth/auth-provider"
 import { Button } from "@/components/ui/button"
@@ -81,6 +82,33 @@ export function OnboardingWizard() {
     )
   }, [user])
 
+  // People can come back to this page, so start from what is already saved. Anything typed meanwhile wins.
+  const userId = user?.id
+  React.useEffect(() => {
+    if (!userId) return
+    let active = true
+    api.profiles
+      .mine()
+      .then((p) => {
+        if (!active) return
+        setForm((prev) => ({
+          ...prev,
+          headline: prev.headline || p.headline,
+          location: fullPlace(prev.location)
+            ? prev.location
+            : { country: p.country, state: p.state, city: p.city },
+          bio: prev.bio || p.about,
+          skills: prev.skills || p.skills.join(", "),
+          availability: prev.availability || p.availability,
+        }))
+      })
+      // Without the saved profile the form starts empty; empty fields are not sent, so nothing is lost.
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [userId])
+
   const updateField = <K extends keyof OnboardingState>(
     key: K,
     value: OnboardingState[K]
@@ -108,12 +136,15 @@ export function OnboardingWizard() {
         .map((s) => s.trim())
         .filter(Boolean)
 
+      // Only send what was filled in: a skipped step must not erase an existing profile.
+      const headline = form.headline.trim()
+      const about = form.bio.trim()
       const payload: UpdateProfileDto = {
-        headline: form.headline.trim(),
-        ...form.location,
-        about: form.bio.trim(),
-        skills,
-        availability: form.availability,
+        ...(headline ? { headline } : {}),
+        ...(fullPlace(form.location) ? form.location : {}),
+        ...(about ? { about } : {}),
+        ...(skills.length ? { skills } : {}),
+        ...(form.availability ? { availability: form.availability } : {}),
         ...(form.intent === "freelancer" ? { isPublic: form.isPublic } : {}),
       }
 
@@ -173,6 +204,7 @@ export function OnboardingWizard() {
             <Input
               id="ob-headline"
               value={form.headline}
+              maxLength={120}
               onChange={(e) => updateField("headline", e.target.value)}
               placeholder="Product designer & frontend engineer"
             />
@@ -189,6 +221,7 @@ export function OnboardingWizard() {
               id="ob-bio"
               rows={3}
               value={form.bio}
+              maxLength={2000}
               onChange={(e) => updateField("bio", e.target.value)}
               placeholder="Tell others a bit about your background and what you are looking for."
             />
