@@ -65,6 +65,7 @@ const create = live<OrgView | null>({
         type: "form",
         title: "New event",
         submitLabel: "Save draft",
+        resetOnSuccess: true,
         fields: [
           { name: "title", label: "Title", required: true, full: true },
           { name: "about", label: "About", type: "textarea", required: true, full: true },

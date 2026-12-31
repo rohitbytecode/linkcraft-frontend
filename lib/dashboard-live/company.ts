@@ -150,6 +150,7 @@ const post = live<{ org: OrgView | null; listings: ListingView[] }>({
             type: "form",
             title: "New opportunity",
             submitLabel: "Publish",
+            resetOnSuccess: true,
             fields: listingFields(),
             onSubmit: async (v) => {
               await api.listings.create(toListingPayload(v))

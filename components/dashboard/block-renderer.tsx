@@ -221,6 +221,7 @@ function BlockView({ block, role }: { block: Block; role: DashboardRole }) {
           submitLabel={block.submitLabel}
           note={block.note}
           onSubmit={block.onSubmit}
+          resetOnSuccess={block.resetOnSuccess}
         />
       )
     case "messages":
