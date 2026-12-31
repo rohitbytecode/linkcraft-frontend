@@ -25,9 +25,15 @@ import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 // Renders email/password sign-in and redirects either to `next` or the user's primary role dashboard.
 export function LoginForm() {
   const router = useRouter()
-  const next = safeNextPath(useSearchParams().get("next"))
+  const params = useSearchParams()
+  const next = safeNextPath(params.get("next"))
   const { signIn } = useAuth()
-  const [serverError, setServerError] = React.useState<string | null>(null)
+  // The backend sends people back with ?error=google when they cancel on Google's page or Google fails.
+  const [serverError, setServerError] = React.useState<string | null>(
+    params.get("error") === "google"
+      ? "Google sign-in did not finish. Try again, or use your email and password."
+      : null
+  )
   const [needsVerification, setNeedsVerification] = React.useState(false)
   const {
     register,
