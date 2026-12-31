@@ -113,7 +113,7 @@ export default async function OpportunityPage({ params }: PageProps) {
                   }}
                 >
                   <span>
-                    <Icons.pin size={14} /> {o.loc}
+                    <Icons.pin size={14} /> {o.place}
                   </span>
                   <span>
                     <Icons.briefcase size={14} /> {o.exp === "Any" ? "All levels" : `${o.exp} level`}

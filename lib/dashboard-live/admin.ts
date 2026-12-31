@@ -14,6 +14,7 @@ import type {
 
 import { trustLabel } from "@/lib/adapters"
 import { api } from "@/lib/api/domain"
+import { fullPlace } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
 import { act, cell, comingSoon, fmtDate, fmtDateTime, live, type LiveView, type ViewCtx } from "./common"
@@ -90,12 +91,12 @@ const orgs = live<Paged<OrgView>>({
     {
       type: "table",
       title: `${page.total} organizations`,
-      columns: ["Name", "Kind", "City", "Trust"],
+      columns: ["Name", "Kind", "Location", "Trust"],
       statusColumn: 3,
       rows: page.items.map((o) => [
         cell(o.name, undefined, `/${o.kind === "company" ? "companies" : "organizers"}/${o.slug}`),
         o.kind,
-        o.city,
+        fullPlace(o),
         trustLabel(o.trust),
       ]),
     },
@@ -173,12 +174,12 @@ const verification = live<OrgView[]>({
       ? {
           type: "table",
           title: `${queue.length} waiting`,
-          columns: ["Organization", "Kind", "Website", "City", ""],
+          columns: ["Organization", "Kind", "Website", "Location", ""],
           rows: queue.map((o) => [
             o.name,
             o.kind,
             o.website ? { text: o.website, href: o.website } : "None",
-            o.city,
+            fullPlace(o),
             {
               actions: [
                 act("Verify", ctx, () => api.admin.verify(o.id), { message: `${o.name} verified` }),

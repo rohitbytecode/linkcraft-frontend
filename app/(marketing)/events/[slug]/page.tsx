@@ -149,7 +149,7 @@ export default async function EventPage({ params }: PageProps) {
                       <Icons.clock size={14} /> {ev.time}
                     </span>
                     <span>
-                      <Icons.pin size={14} /> {ev.venue}, {ev.city}
+                      <Icons.pin size={14} /> {ev.place}
                     </span>
                   </div>
                 </div>
@@ -176,7 +176,7 @@ export default async function EventPage({ params }: PageProps) {
               <div className="pc">
                 <h2>Venue and organizer</h2>
                 <p>
-                  <b style={{ fontWeight: 500 }}>{ev.venue}</b>, {ev.city}.
+                  <b style={{ fontWeight: 500 }}>{ev.place}</b>
                 </p>
                 <p style={{ marginTop: 8 }}>
                   Organizer: {ev.org}. Eligibility: {eligibility}

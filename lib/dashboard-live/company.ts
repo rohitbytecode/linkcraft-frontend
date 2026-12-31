@@ -8,7 +8,7 @@ import type { ApplicationView, ListingBodyDto, ListingView, OrgView, Paged } fro
 import type { Block, FieldDef } from "@/types/dashboard"
 import { CATEGORIES } from "@/config/taxonomy"
 import { api } from "@/lib/api/domain"
-import { firstName } from "@/lib/utils"
+import { firstName, fullPlace } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
 import { act, cell, comingSoon, fmtDate, kanban, live, locationField, locationValues, type LiveView } from "./common"
@@ -210,8 +210,8 @@ const talent = live({
     {
       type: "table",
       title: "Freelancers",
-      columns: ["Name", "Headline", "City", "Availability"],
-      rows: page.items.map((p) => [cell(p.name, undefined, `/freelancers/${p.slug}`), p.headline, p.city, p.availability]),
+      columns: ["Name", "Headline", "Location", "Availability"],
+      rows: page.items.map((p) => [cell(p.name, undefined, `/freelancers/${p.slug}`), p.headline, fullPlace(p), p.availability]),
     },
   ],
 })

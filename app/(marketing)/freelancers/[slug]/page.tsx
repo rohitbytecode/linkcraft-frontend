@@ -10,7 +10,7 @@ import type { ProfileView } from "@linkcraft/contracts"
 import { toFreelancer } from "@/lib/adapters"
 import { serverGet } from "@/lib/api/server"
 import { buildMetadata, personJsonLd } from "@/lib/seo"
-import { coverAt, initials } from "@/lib/utils"
+import { coverAt, fullPlace, initials } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { EmptyPlaceholder } from "@/components/empty-placeholder"
 import { ReportButton } from "@/components/report-button"
@@ -42,7 +42,7 @@ export async function generateMetadata({
   if (!profile) return {}
   return buildMetadata({
     title: `${profile.name}, ${profile.headline}`,
-    description: `${profile.name}: ${profile.headline}${profile.city ? ` in ${profile.city}` : ""}. Skills, portfolio, services and reviews on LinkCraft.`,
+    description: `${profile.name}: ${profile.headline}${fullPlace(profile) ? ` in ${fullPlace(profile)}` : ""}. Skills, portfolio, services and reviews on LinkCraft.`,
     path: `/freelancers/${profile.slug}`,
   })
 }
@@ -79,7 +79,7 @@ export default async function FreelancerPage({ params }: PageProps) {
                       <RatingSummary freelancer={f} />
                       <span>
                         <Icons.pin size={14} />
-                        {f.city}
+                        {f.place}
                       </span>
                       <span>
                         <Icons.briefcase size={14} />
@@ -216,7 +216,7 @@ export default async function FreelancerPage({ params }: PageProps) {
                   </div>
                   <div>
                     <span>Location</span>
-                    <b style={{ fontWeight: 500 }}>{f.city}</b>
+                    <b style={{ fontWeight: 500 }}>{f.place}</b>
                   </div>
                 </div>
                 <SaveButton

@@ -14,6 +14,7 @@ import {
   organizationJsonLd,
   summarizeDescription,
 } from "@/lib/seo"
+import { fullPlace } from "@/lib/utils"
 import { EventCard } from "@/components/event-card"
 import { Hero } from "@/components/hero"
 import { Icons } from "@/components/icons"
@@ -68,10 +69,10 @@ export default async function OrganizerPage({ params }: PageProps) {
                 <h1 style={{ fontSize: 30, margin: "0 0 6px", textAlign: "left" }}>{org.name}</h1>
                 <div className="row2">
                   <TrustBadge state={trustLabel(org.trust)} />
-                  {org.city && (
+                  {fullPlace(org) && (
                     <span>
                       <Icons.pin size={14} />
-                      {org.city}
+                      {fullPlace(org)}
                     </span>
                   )}
                 </div>
