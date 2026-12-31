@@ -4,6 +4,7 @@
  * Landing page for the redirect back from the backend's Google OAuth callback.
  *
  * Flow:
+ * 0. Check `?nonce=` against the one this browser made when the user pressed "Continue with Google".
  * 1. Read `?code=` (and optional `?next=`) from the URL and redeem the code via
  *    useAuth().completeGoogleSignIn, which calls POST /api/auth/google/exchange.
  * 2. On success: first-ever login (user.lastLoginAt was null) → /onboarding, same as
@@ -16,7 +17,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 
 import { errorMessage } from "@/lib/api/client"
-import { safeNextPath } from "@/lib/auth/session"
+import { googleNonce, safeNextPath } from "@/lib/auth/session"
 import { useAuth } from "@/components/auth/auth-provider"
 
 type State = { status: "verifying" } | { status: "failed"; message: string }
@@ -26,6 +27,7 @@ export function GoogleCallback() {
   const { completeGoogleSignIn } = useAuth()
   const searchParams = useSearchParams()
   const code = searchParams.get("code")
+  const nonce = searchParams.get("nonce")
   const next = safeNextPath(searchParams.get("next"))
   const [state, setState] = React.useState<State>(
     code
@@ -38,13 +40,17 @@ export function GoogleCallback() {
   React.useEffect(() => {
     if (!code || started.current) return
     started.current = true
+    if (!googleNonce.consume(nonce)) {
+      setState({ status: "failed", message: "This sign-in was not started in this browser. Please try again." })
+      return
+    }
     completeGoogleSignIn(code)
       .then((user) => {
         // user.lastLoginAt reflects the login BEFORE this one; null means this is the account's first ever.
         router.replace(user.lastLoginAt === null ? "/onboarding" : (next ?? `/dashboard/${user.roles[0]}`))
       })
       .catch((error) => setState({ status: "failed", message: errorMessage(error) }))
-  }, [code, completeGoogleSignIn, next, router])
+  }, [code, completeGoogleSignIn, next, nonce, router])
 
   if (state.status === "failed") {
     return (
