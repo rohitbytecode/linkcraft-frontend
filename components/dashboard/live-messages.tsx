@@ -18,6 +18,11 @@ import { EmptyPlaceholder } from "@/components/empty-placeholder"
 
 const POLL_MS = 15_000
 
+const merge = (shown: MessageView[], fresh: MessageView[]): MessageView[] => {
+  const seen = new Set(shown.map((m) => m.id))
+  return [...shown, ...fresh.filter((m) => !seen.has(m.id))]
+}
+
 /** Message threads, one per application. New messages are fetched every 15 seconds. */
 export function LiveMessages() {
   const threads = useApi(() => api.engagement.threads(), [])
@@ -25,6 +30,8 @@ export function LiveMessages() {
   const [messages, setMessages] = React.useState<MessageView[]>([])
   const [text, setText] = React.useState("")
   const [sending, setSending] = React.useState(false)
+  // The open thread right now, so a reply that arrives after switching is not added to the wrong one.
+  const openId = React.useRef<string | undefined>(undefined)
   const bottom = React.useRef<HTMLDivElement>(null)
 
   const items = threads.data ?? []
@@ -37,6 +44,7 @@ export function LiveMessages() {
   }, [])
 
   React.useEffect(() => {
+    openId.current = activeId
     if (!activeId) return
     let current = true
     let latest: string | undefined
@@ -47,10 +55,7 @@ export function LiveMessages() {
         const fresh = await api.engagement.messages(activeId, latest)
         if (!current || fresh.length === 0) return
         latest = fresh[fresh.length - 1].createdAt
-        setMessages((prev) => {
-          const seen = new Set(prev.map((m) => m.id))
-          return [...prev, ...fresh.filter((m) => !seen.has(m.id))]
-        })
+        setMessages((prev) => merge(prev, fresh))
       } catch {
         /* the next poll retries */
       }
@@ -73,7 +78,8 @@ export function LiveMessages() {
     setSending(true)
     try {
       const sent = await api.engagement.sendMessage(activeId, text.trim())
-      setMessages((prev) => [...prev, sent])
+      // A poll may have delivered this message already.
+      if (openId.current === activeId) setMessages((prev) => merge(prev, [sent]))
       setText("")
     } catch (error) {
       if (!isReportedGlobally(error)) toast(errorMessage(error))
@@ -106,6 +112,11 @@ export function LiveMessages() {
               key={t.applicationId}
               className={t.applicationId === activeId ? "on" : ""}
               onClick={() => setSelected(t.applicationId)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return
+                e.preventDefault()
+                setSelected(t.applicationId)
+              }}
               role="button"
               tabIndex={0}
             >
