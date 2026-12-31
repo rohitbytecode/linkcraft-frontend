@@ -8,10 +8,11 @@ import {
   type ApplicationStatus,
   type ApplicationView,
   type AuthUser,
+  type LocationView,
   type RegistrationStatus,
 } from "@linkcraft/contracts"
 
-import type { ActionDef, Block, TableCell } from "@/types/dashboard"
+import type { ActionDef, Block, FieldDef, TableCell } from "@/types/dashboard"
 import { header } from "@/data/dashboard/helpers"
 
 export interface ViewCtx {
@@ -100,6 +101,20 @@ export const act = (
     ctx.reload()
     return options.message ?? `${label}: done`
   },
+})
+
+/** Country, state and city dropdowns, starting at the saved place of `row` when editing. */
+export const locationField = (row?: LocationView | null): FieldDef => ({
+  name: "location",
+  label: "Location",
+  type: "location",
+  place: row ? { country: row.country, state: row.state, city: row.city } : undefined,
+})
+
+export const locationValues = (v: Record<string, string>): LocationView => ({
+  country: v.country,
+  state: v.state,
+  city: v.city,
 })
 
 export const lines = (text = ""): string[] =>

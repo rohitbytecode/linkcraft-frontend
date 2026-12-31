@@ -13,7 +13,7 @@ import { api } from "@/lib/api/domain"
 import { firstName } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, fmtDateTime, kanban, lines, live, pipes, registrationStatusLabel, type LiveView } from "./common"
+import { act, cell, comingSoon, fmtDate, fmtDateTime, kanban, lines, live, locationField, locationValues, pipes, registrationStatusLabel, type LiveView } from "./common"
 import { messagesView, settingsView } from "./member"
 import { needsOrg, orgView } from "./org"
 
@@ -72,7 +72,7 @@ const create = live<OrgView | null>({
           { name: "capacity", label: "Seats", type: "number", required: true, value: "50" },
           { name: "mode", label: "Format", type: "select", options: ["on-site", "remote"], value: "on-site" },
           { name: "category", label: "Category", type: "select", options: [...EVENT_CATEGORIES], value: EVENT_CATEGORIES[0] },
-          { name: "city", label: "City", type: "location" },
+          locationField(),
           { name: "venue", label: "Venue" },
           {
             name: "staff",
@@ -95,7 +95,7 @@ const create = live<OrgView | null>({
             capacity: Number(v.capacity),
             mode: v.mode as "on-site",
             category: v.category,
-            city: v.city,
+            ...locationValues(v),
             venue: v.venue,
             staffRoles: lines(v.staff).map((l) => {
               const [role, slots = "1", pay = ""] = pipes(l)
@@ -156,12 +156,7 @@ const manage = live<EventView[]>({
                     options: Array.from(new Set([...EVENT_CATEGORIES, ...(editing.category ? [editing.category] : [])])),
                     value: editing.category,
                   },
-                  {
-                    name: "city",
-                    label: "City",
-                    type: "location",
-                    value: editing.city,
-                  },
+                  locationField(editing),
                   { name: "venue", label: "Venue", value: editing.venue },
                 ],
                 onSubmit: async (v) => {
@@ -172,7 +167,7 @@ const manage = live<EventView[]>({
                     capacity: Number(v.capacity),
                     mode: v.mode as EventBodyDto["mode"],
                     category: v.category,
-                    city: v.city,
+                    ...locationValues(v),
                     venue: v.venue,
                   })
                   window.history.replaceState(null, "", "/dashboard/organizer/manage")

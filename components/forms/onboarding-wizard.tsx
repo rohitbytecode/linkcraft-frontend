@@ -4,7 +4,7 @@
  * Three-step onboarding wizard for newly verified users.
  *
  * Step 1: Role / intent selection (member, freelancer, company, organizer).
- * Step 2: Headline, location (country → state → city; only the city is saved), and short bio (mapped to `about`).
+ * Step 2: Headline, location (country → state → city), and short bio (mapped to `about`).
  * Step 3: Skills (comma-separated) and availability.
  *
  * Submits via `api.profiles.updateMe` and redirects to `/dashboard`.
@@ -14,7 +14,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import type { SignupRole, UpdateProfileDto } from "@linkcraft/contracts"
+import type { LocationView, SignupRole, UpdateProfileDto } from "@linkcraft/contracts"
 
 import { AVAILABILITY } from "@/config/taxonomy"
 import { api } from "@/lib/api/domain"
@@ -26,7 +26,7 @@ import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { LocationSelect } from "@/components/forms/location-select"
+import { LocationSelect, NO_LOCATION } from "@/components/forms/location-select"
 
 const INTENTS: { value: SignupRole; label: string }[] = [
   { value: "member", label: "Find work or events" },
@@ -40,7 +40,7 @@ type Step = 1 | 2 | 3
 interface OnboardingState {
   intent: SignupRole
   headline: string
-  city: string
+  location: LocationView
   bio: string
   skills: string
   availability: string
@@ -66,7 +66,7 @@ export function OnboardingWizard() {
   const [form, setForm] = React.useState<OnboardingState>({
     intent: resolveIntent(user?.roles),
     headline: "",
-    city: "",
+    location: NO_LOCATION,
     bio: "",
     skills: "",
     availability: "",
@@ -110,7 +110,7 @@ export function OnboardingWizard() {
 
       const payload: UpdateProfileDto = {
         headline: form.headline.trim(),
-        city: form.city,
+        ...form.location,
         about: form.bio.trim(),
         skills,
         availability: form.availability,
@@ -180,8 +180,8 @@ export function OnboardingWizard() {
 
           <LocationSelect
             idPrefix="ob"
-            value={form.city}
-            onValueChange={(city) => updateField("city", city)}
+            value={form.location}
+            onValueChange={(location) => updateField("location", location)}
           />
 
           <FormField id="ob-bio" label="Short bio">

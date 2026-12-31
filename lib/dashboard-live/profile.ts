@@ -10,7 +10,7 @@ import { api } from "@/lib/api/domain"
 import type { Block } from "@/types/dashboard"
 import { header } from "@/data/dashboard/helpers"
 
-import { lines, live, pipes, type ViewCtx } from "./common"
+import { lines, live, locationField, locationValues, pipes, type ViewCtx } from "./common"
 
 // Shorthand builder for profile form field configs.
 const field = (
@@ -40,7 +40,7 @@ export function profileBlocks(profile: MyProfileView, ctx: ViewCtx, title: strin
         await api.profiles.update({
           headline: v.headline,
           about: v.about,
-          city: v.city,
+          ...locationValues(v),
           category: v.category,
           availability: v.availability,
           rate: v.rate,
@@ -63,7 +63,7 @@ export function profileBlocks(profile: MyProfileView, ctx: ViewCtx, title: strin
       fields: [
         field("headline", "Headline", profile.headline, { full: true }),
         field("about", "About", profile.about, { type: "textarea", full: true }),
-        field("city", "City", profile.city, { type: "location" }),
+        locationField(profile),
         field("category", "Category", profile.category, { type: "select", options: ["", ...CATEGORIES] }),
         field("availability", "Availability", profile.availability, {
           type: "select",

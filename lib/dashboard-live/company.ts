@@ -11,7 +11,7 @@ import { api } from "@/lib/api/domain"
 import { firstName } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, kanban, live, type LiveView } from "./common"
+import { act, cell, comingSoon, fmtDate, kanban, live, locationField, locationValues, type LiveView } from "./common"
 import { messagesView, settingsView } from "./member"
 import { needsOrg, orgView } from "./org"
 
@@ -84,12 +84,7 @@ const listingFields = (editing?: ListingView): FieldDef[] => [
     options: Array.from(new Set([...CATEGORIES, ...(editing?.category ? [editing.category] : [])])),
     value: editing?.category ?? CATEGORIES[0],
   },
-  {
-    name: "city",
-    label: "City",
-    type: "location",
-    value: editing?.city ?? "",
-  },
+  locationField(editing),
   { name: "pay", label: "Pay", value: editing?.pay ?? "" },
   { name: "deadline", label: "Apply by", type: "date", value: editing?.deadline ? editing.deadline.slice(0, 10) : "" },
 ]
@@ -101,7 +96,7 @@ const toListingPayload = (v: Record<string, string>): ListingBodyDto => ({
   mode: v.mode as ListingBodyDto["mode"],
   level: v.level as ListingBodyDto["level"],
   category: v.category,
-  city: v.city,
+  ...locationValues(v),
   pay: v.pay,
   deadline: v.deadline ? new Date(v.deadline) : undefined,
 })

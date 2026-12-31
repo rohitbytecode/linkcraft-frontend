@@ -11,7 +11,7 @@ import { api } from "@/lib/api/domain"
 import type { Block } from "@/types/dashboard"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, live, type ViewCtx } from "./common"
+import { act, live, locationField, locationValues, type ViewCtx } from "./common"
 
 // Shorthand builder for form field definitions used in the organization editor.
 const f = (name: string, label: string, value = "", extra: Record<string, unknown> = {}) => ({
@@ -58,11 +58,11 @@ function orgBlocks(kind: OrgKind, org: OrgView | null, ctx: ViewCtx): Block[] {
       f("name", "Name", org?.name, { required: true, full: true }),
       f("about", "About", org?.about, { type: "textarea", full: true }),
       f("website", "Website", org?.website, { type: "url" }),
-      f("city", "City", org?.city, { type: "location" }),
+      locationField(org),
       f("category", "Category", org?.category, { type: "select", options: ["", ...CATEGORIES] }),
     ],
     onSubmit: async (v) => {
-      const dto = { kind, name: v.name, about: v.about, website: v.website, city: v.city, category: v.category }
+      const dto = { kind, name: v.name, about: v.about, website: v.website, ...locationValues(v), category: v.category }
       // console.debug("[org-profile] submitting org", { kind, isUpdate: !!org, name: v.name })
       if (org) await api.orgs.update(dto)
       else await api.orgs.create(dto)
