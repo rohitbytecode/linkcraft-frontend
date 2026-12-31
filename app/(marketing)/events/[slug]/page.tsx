@@ -167,8 +167,8 @@ export default async function EventPage({ params }: PageProps) {
               <div className="pc">
                 <h2>Schedule</h2>
                 <div className="sch">
-                  {ev.sched.map((s) => (
-                    <div key={s.time}>
+                  {ev.sched.map((s, i) => (
+                    <div key={i}>
                       <b>{s.time}</b>
                       <span>{s.what}</span>
                     </div>
@@ -195,7 +195,7 @@ export default async function EventPage({ params }: PageProps) {
                     {ev.org} is hiring event staff.
                   </p>
                   {ev.staff.map((r) => (
-                    <div className="role" key={r.role}>
+                    <div className="role" key={r.id}>
                       <div>
                         <b>{r.role}</b>
                         <small>

@@ -113,7 +113,7 @@ export default async function FreelancerPage({ params }: PageProps) {
                     const [a, b] = coverAt(i + k)
                     return (
                       <div
-                        key={p.title}
+                        key={k}
                         style={{ "--a": a, "--b": b } as React.CSSProperties}
                       >
                         <b>{p.title}</b>
@@ -126,8 +126,8 @@ export default async function FreelancerPage({ params }: PageProps) {
 
               <div className="pc">
                 <h2>Services</h2>
-                {f.services.map((s) => (
-                  <div className="svc" key={s.title}>
+                {f.services.map((s, index) => (
+                  <div className="svc" key={index}>
                     <div>
                       <b>{s.title}</b>
                       <small>{s.time}</small>
@@ -140,8 +140,8 @@ export default async function FreelancerPage({ params }: PageProps) {
               <div className="pc">
                 <h2>Experience</h2>
                 <div className="xp">
-                  {f.exp.map((x) => (
-                    <div key={x.role + x.org}>
+                  {f.exp.map((x, index) => (
+                    <div key={index}>
                       <span>
                         <b style={{ fontWeight: 500 }}>{x.role}</b>
                         <br />
