@@ -13,7 +13,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { ListingView } from "@linkcraft/contracts"
 
-import { toOpportunity, trustLabel } from "@/lib/adapters"
+import { longDate, toOpportunity, trustLabel } from "@/lib/adapters"
 import { serverGet } from "@/lib/api/server"
 import {
   buildMetadata,
@@ -141,11 +141,7 @@ export default async function OpportunityPage({ params }: PageProps) {
                     <div>
                       <span>Apply by</span>
                       <b style={{ fontWeight: 500 }}>
-                        {new Date(listing.deadline).toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {longDate(listing.deadline)}
                       </b>
                     </div>
                   )}
