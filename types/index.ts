@@ -68,7 +68,7 @@ export interface EventItem {
   mode: "On-site" | "Remote"
   cap: number
   left: number
-  status: "Registration open" | "Waitlist" | "Full"
+  status: "Registration open" | "Waitlist" | "Registration closed" | "Cancelled"
   staff: StaffRole[]
   work: WorkWithUs[]
   about: string

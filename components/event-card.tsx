@@ -8,7 +8,7 @@ import Link from "next/link"
 import type { EventItem } from "@/types"
 import { coverAt, seatsLabel } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Icons } from "@/components/icons"
 
 export type EventTab = "upcoming" | "staff" | "work"
@@ -34,7 +34,15 @@ export const eventCover = (category: string, index: number) =>
 const STATUS_BADGE = {
   "Registration open": <Badge variant="success">Registration open</Badge>,
   Waitlist: <Badge variant="warning">Waitlist</Badge>,
-  Full: <Badge variant="destructive">Full</Badge>,
+  "Registration closed": <Badge variant="secondary">Registration closed</Badge>,
+  Cancelled: <Badge variant="destructive">Cancelled</Badge>,
+} as const
+
+const ACTION_LABEL = {
+  "Registration open": "Register",
+  Waitlist: "Join waitlist",
+  "Registration closed": "View event",
+  Cancelled: "View event",
 } as const
 
 interface EventCardProps {
@@ -110,15 +118,9 @@ export function EventCard({
         </div>
         <div className="ft2">
           <span className="mut seats">{seatsLabel(ev)}</span>
-          {ev.status === "Full" ? (
-            <Button size="sm" disabled>
-              Full
-            </Button>
-          ) : (
-            <Link className={buttonVariants({ size: "sm" })} href={href}>
-              {ev.status === "Waitlist" ? "Join waitlist" : "Register"}
-            </Link>
-          )}
+          <Link className={buttonVariants({ size: "sm" })} href={href}>
+            {ACTION_LABEL[ev.status]}
+          </Link>
         </div>
       </div>
     </article>

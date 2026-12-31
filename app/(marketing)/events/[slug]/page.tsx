@@ -55,11 +55,12 @@ export async function generateMetadata({
   })
 }
 
-// Badge colour for each registration status: green = open, amber = waitlist, red = full.
+// Badge colour for each registration status.
 const STATUS_VARIANT = {
   "Registration open": "success",
   Waitlist: "warning",
-  Full: "destructive",
+  "Registration closed": "secondary",
+  Cancelled: "destructive",
 } as const
 
 /**
@@ -77,6 +78,8 @@ export default async function EventPage({ params }: PageProps) {
   const pct = Math.round(((ev.cap - ev.left) * 100) / ev.cap)
   const eligibility = "Open to everyone aged 18 and over."
   // When the event is on waitlist the form button says so, otherwise it is a normal register.
+  // The API refuses registrations and staff applications once an event is cancelled or has started.
+  const closed = ev.status === "Cancelled" || ev.status === "Registration closed"
   const action = ev.status === "Waitlist" ? "Join the waitlist" : "Register"
 
   return (
@@ -207,7 +210,7 @@ export default async function EventPage({ params }: PageProps) {
                             label="Apply"
                             gateMessage="Log in to apply for this role"
                             title={`Apply: ${r.role} at ${ev.title}`}
-                            disabled={r.n === 0}
+                            disabled={closed || r.n === 0}
                           />
                         </div>
                       </div>
@@ -250,7 +253,7 @@ export default async function EventPage({ params }: PageProps) {
               )}
             </div>
 
-            {/* Registration card: status, capacity, seat bar, then the form (or a "Full" notice). */}
+            {/* Registration card: status, capacity, seat bar, then the form (or why it is closed). */}
             <aside className="side">
               <div className="pc">
                 <h2 style={{ fontSize: 17 }}>
@@ -276,16 +279,12 @@ export default async function EventPage({ params }: PageProps) {
                 <p className="mut" style={{ fontSize: 13, marginBottom: 14 }}>
                   {seatsLabel(ev)}
                 </p>
-                {/* Full events get a disabled button instead of the form, so nobody can register. */}
-                {ev.status === "Full" ? (
-                  <>
-                    <p className="mut" style={{ margin: "10px 0" }}>
-                      This event is full. Registration is closed.
-                    </p>
-                    <button className="btn r" disabled>
-                      Full
-                    </button>
-                  </>
+                {closed ? (
+                  <p className="mut" style={{ margin: "10px 0" }}>
+                    {ev.status === "Cancelled"
+                      ? "The organizer cancelled this event."
+                      : "This event has already started, so registration is closed."}
+                  </p>
                 ) : (
                   <RegistrationForm eventId={ev.id} organizer={ev.org} action={action} />
                 )}

@@ -90,9 +90,7 @@ export const longDate = (iso: string): string => `${shortDate(iso)} ${dateParts(
 
 // Maps a backend listing view into the Opportunity card/detail shape with human-readable fallbacks.
 export function toOpportunity(l: ListingView): Opportunity {
-  const closingSoon =
-    l.deadline !== null && new Date(l.deadline).getTime() - Date.now() < SOON_MS
-  // console.debug("[adapters] toOpportunity", { id: l.id, status: l.status, closingSoon })
+  const timeLeft = l.deadline ? new Date(l.deadline).getTime() - Date.now() : Infinity
   return {
     id: l.id,
     orgSlug: l.org.slug,
@@ -105,13 +103,15 @@ export function toOpportunity(l: ListingView): Opportunity {
     exp: LEVEL[l.level],
     cat: l.category,
     pay: l.pay || "Not disclosed",
-    status: l.status !== "open" ? "Closed" : closingSoon ? "Closing soon" : "Open",
+    // Past the deadline the API refuses applications, even though the listing itself is still "open".
+    status: l.status !== "open" || timeLeft < 0 ? "Closed" : timeLeft < SOON_MS ? "Closing soon" : "Open",
   }
 }
 
 // Maps a backend event view into an EventItem, splitting startsAt into calendar fields and computing open seats.
 export function toEventItem(e: EventView): EventItem {
   const left = Math.max(e.capacity - e.registeredCount, 0)
+  const started = new Date(e.startsAt).getTime() < Date.now()
   // console.debug("[adapters] toEventItem", { id: e.id, left, staffRoles: e.staffRoles.length })
   return {
     id: e.id,
@@ -129,7 +129,14 @@ export function toEventItem(e: EventView): EventItem {
     mode: e.mode === "remote" ? "Remote" : "On-site",
     cap: e.capacity,
     left,
-    status: left === 0 ? "Waitlist" : "Registration open",
+    status:
+      e.status === "cancelled"
+        ? "Cancelled"
+        : started
+          ? "Registration closed"
+          : left === 0
+            ? "Waitlist"
+            : "Registration open",
     staff: e.staffRoles.map((r) => ({
       id: r.id,
       role: r.role,
