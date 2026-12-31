@@ -13,7 +13,7 @@ import { api } from "@/lib/api/domain"
 import { firstName } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, fmtDateTime, kanban, lines, live, locationField, locationValues, pipes, registrationStatusLabel, type LiveView } from "./common"
+import { act, cell, comingSoon, fmtDate, fmtDateTime, kanban, lines, live, locationField, locationValues, pipes, registrationStatusLabel, toDateTimeLocal, type LiveView } from "./common"
 import { messagesView, settingsView } from "./member"
 import { needsOrg, orgView } from "./org"
 
@@ -117,12 +117,6 @@ const readEditId = (): string | null =>
   typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("edit")
     : null
-
-const toDateTimeLocal = (iso: string): string => {
-  const d = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 
 // List of organizer events with Publish (drafts), Edit, capacity boost, and Cancel actions.
 const manage = live<EventView[]>({

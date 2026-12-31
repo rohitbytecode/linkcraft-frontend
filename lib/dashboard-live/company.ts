@@ -11,7 +11,7 @@ import { api } from "@/lib/api/domain"
 import { firstName, fullPlace } from "@/lib/utils"
 import { header } from "@/data/dashboard/helpers"
 
-import { act, cell, comingSoon, fmtDate, kanban, live, locationField, locationValues, type LiveView } from "./common"
+import { act, cell, comingSoon, fmtDate, kanban, live, locationField, locationValues, toDateTimeLocal, type LiveView } from "./common"
 import { messagesView, settingsView } from "./member"
 import { needsOrg, orgView } from "./org"
 
@@ -86,7 +86,7 @@ const listingFields = (editing?: ListingView): FieldDef[] => [
   },
   locationField(editing),
   { name: "pay", label: "Pay", value: editing?.pay ?? "" },
-  { name: "deadline", label: "Apply by", type: "date", value: editing?.deadline ? editing.deadline.slice(0, 10) : "" },
+  { name: "deadline", label: "Apply by", type: "date", value: editing?.deadline ? toDateTimeLocal(editing.deadline).slice(0, 10) : "" },
 ]
 
 const toListingPayload = (v: Record<string, string>): ListingBodyDto => ({
@@ -98,7 +98,8 @@ const toListingPayload = (v: Record<string, string>): ListingBodyDto => ({
   category: v.category,
   ...locationValues(v),
   pay: v.pay,
-  deadline: v.deadline ? new Date(v.deadline) : undefined,
+  // The chosen day is included: applications close when it ends. Empty means no deadline and clears a saved one.
+  deadline: v.deadline ? new Date(`${v.deadline}T23:59:59`) : null,
 })
 
 // Opportunity creation form and table of existing listings; blocked until a company profile exists.
