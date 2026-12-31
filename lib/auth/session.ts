@@ -11,17 +11,16 @@ export function hasSessionCookie(): boolean {
     .some((cookie) => cookie.startsWith(`${AUTH_COOKIES.session}=`))
 }
 
-// Only same-site relative paths are allowed, so `?next=` can't be abused as an open redirect (//evil.com, /\evil.com).
+// Only same-site relative paths are allowed, so `?next=` can't be abused as an open redirect. The URL parser decides,
+// because it reads //evil.com, /\evil.com and even "/<tab>/evil.com" as another site, exactly like the browser does.
 export function safeNextPath(value: string | null | undefined): string | null {
-  if (
-    !value ||
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    value.startsWith("/\\")
-  ) {
+  if (!value?.startsWith("/")) return null
+  try {
+    const base = "http://same-site.invalid"
+    return new URL(value, base).origin === base ? value : null
+  } catch {
     return null
   }
-  return value
 }
 
 // Builds a login/signup link that carries the page to return to; unsafe values are dropped.
