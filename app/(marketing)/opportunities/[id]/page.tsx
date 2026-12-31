@@ -165,12 +165,12 @@ export default async function OpportunityPage({ params }: PageProps) {
                 <div style={{ marginTop: 8 }}>
                   <SaveButton type="listing" id={o.id} label={o.title} size="lg" variant="light" />
                 </div>
-                <p className="fine">
+                <div className="fine">
                   <ReportButton targetType="listing" targetId={o.id}>
                     Report
                   </ReportButton>{" "}
                   this listing.
-                </p>
+                </div>
               </div>
             </aside>
           </div>

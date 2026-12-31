@@ -226,11 +226,11 @@ export default async function FreelancerPage({ params }: PageProps) {
                   size="lg"
                   variant="light"
                 />
-                <p className="fine">
+                <div className="fine">
                   Messages open once you have an application or proposal with{" "}
                   {first}. <ReportButton targetType="profile" targetId={f.id}>Report</ReportButton>{" "}
                   this profile.
-                </p>
+                </div>
               </div>
             </aside>
           </div>

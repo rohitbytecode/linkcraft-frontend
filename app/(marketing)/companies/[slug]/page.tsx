@@ -112,12 +112,12 @@ export default async function CompanyPage({ params }: PageProps) {
                     </a>
                   </p>
                 )}
-                <p className="fine">
+                <div className="fine">
                   <ReportButton targetType="organization" targetId={org.id}>
                     Report
                   </ReportButton>{" "}
                   this page.
-                </p>
+                </div>
               </div>
             </aside>
           </div>
